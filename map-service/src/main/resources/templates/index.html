@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>GeoJSON Map Viewer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1a2235;
+            --border: #1e2d45;
+            --accent: #00d4ff;
+            --accent2: #7c3aed;
+            --text: #e2e8f0;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Grid background ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                    linear-gradient(var(--border) 1px, transparent 1px),
+                    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+            background-size: 40px 40px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        header {
+            padding: 24px 40px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .logo {
+            width: 36px; height: 36px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+        }
+
+        header h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 1.1rem;
+            letter-spacing: -0.02em;
+            color: var(--accent);
+        }
+
+        header span {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: var(--surface2);
+            padding: 3px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            margin-left: auto;
+        }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px;
+            gap: 32px;
+        }
+
+        @media (max-width: 900px) {
+            main { grid-template-columns: 1fr; padding: 20px; }
+        }
+
+        .panel {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.6;
+        }
+
+        .panel-title {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-title::before {
+            content: '';
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: 0.05em;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        textarea {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            color: var(--text);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.78rem;
+            line-height: 1.6;
+            outline: none;
+            resize: vertical;
+            min-height: 280px;
+            transition: border-color 0.2s;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .validation-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-top: 8px;
+            font-family: 'Space Mono', monospace;
+            transition: all 0.3s;
+        }
+        .validation-badge.valid { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid rgba(16,185,129,0.3); }
+        .validation-badge.invalid { background: rgba(239,68,68,0.1); color: var(--error); border: 1px solid rgba(239,68,68,0.3); }
+        .validation-badge.idle { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--accent), #0099cc);
+            color: #000;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .examples-section { margin-top: 32px; }
+
+        .examples-section h3 {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .example-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .chip:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        /* ── Info panel ── */
+        .info-panel { display: flex; flex-direction: column; gap: 20px; }
+
+        .info-card {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .info-card h3 {
+            font-family: 'Space Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent);
+            margin-bottom: 12px;
+        }
+
+        .info-card p, .info-card li {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            line-height: 1.7;
+        }
+
+        .info-card ul { padding-left: 16px; }
+        .info-card li { margin-bottom: 4px; }
+
+        .endpoint-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .method { color: var(--accent2); font-weight: 700; }
+        .path { color: var(--accent); }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .feature-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            font-size: 0.75rem;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .feature-item span { display: block; font-size: 1.4rem; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">🗺</div>
+    <h1>GeoJSON Map Viewer</h1>
+    <span>OpenStreetMap + Leaflet</span>
+</header>
+
+<main>
+    <!-- ── LEFT: Form ── -->
+    <div class="panel">
+        <div class="panel-title">Input GeoJSON Data</div>
+
+        <form th:action="@{/map}" th:object="${geoJsonRequest}" method="post">
+            <div class="form-group">
+                <label for="title">Map Title (optional)</label>
+                <input type="text" id="title" th:field="*{title}" placeholder="My GeoJSON Layer"/>
+            </div>
+
+            <div class="form-group">
+                <label for="geojson">GeoJSON Data</label>
+                <textarea id="geojson" th:field="*{geojson}"
+                          placeholder='{"type":"FeatureCollection","features":[...]}'
+                          oninput="validateGeoJson(this.value)"></textarea>
+                <div id="validation-badge" class="validation-badge idle">○ paste GeoJSON above</div>
+            </div>
+
+            <button type="submit" class="btn-primary">→ RENDER ON MAP</button>
+        </form>
+
+        <div class="examples-section">
+            <h3>Quick Examples</h3>
+            <div class="example-chips">
+                <div class="chip" onclick="loadExample('point')">📍 Point</div>
+                <div class="chip" onclick="loadExample('line')">〰 LineString</div>
+                <div class="chip" onclick="loadExample('polygon')">⬡ Polygon</div>
+                <div class="chip" onclick="loadExample('collection')">📦 FeatureCollection</div>
+                <div class="chip" onclick="loadExample('multipolygon')">🗺 MultiPolygon</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── RIGHT: Info ── -->
+    <div class="info-panel">
+        <div class="info-card">
+            <h3>// Endpoints</h3>
+            <div class="endpoint-tag"><span class="method">POST</span><span class="path">/map</span> — form submit with GeoJSON</div>
+            <div class="endpoint-tag"><span class="method">GET</span><span class="path">/map?data=&lt;geojson&gt;</span> — query param</div>
+            <div class="endpoint-tag"><span class="method">POST</span><span class="path">/api/validate-geojson</span> — validate only</div>
+        </div>
+
+        <div class="info-card">
+            <h3>// Supported Geometry Types</h3>
+            <ul>
+                <li>Point, MultiPoint</li>
+                <li>LineString, MultiLineString</li>
+                <li>Polygon, MultiPolygon</li>
+                <li>GeometryCollection</li>
+                <li>Feature, FeatureCollection</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h3>// Features</h3>
+            <div class="feature-grid">
+                <div class="feature-item"><span>🎨</span>Styled layers</div>
+                <div class="feature-item"><span>🔍</span>Auto-fit bounds</div>
+                <div class="feature-item"><span>💬</span>Popups</div>
+                <div class="feature-item"><span>📐</span>Properties panel</div>
+            </div>
+        </div>
+
+        <div class="info-card">
+            <h3>// Coordinate Order</h3>
+            <p>GeoJSON uses <strong style="color:var(--accent)">[longitude, latitude]</strong> order per RFC 7946. Example: <code style="color:var(--accent2);">[2.3522, 48.8566]</code> for Paris.</p>
+        </div>
+    </div>
+</main>
+
+<script>
+    function validateGeoJson(val) {
+        const badge = document.getElementById('validation-badge');
+        if (!val.trim()) {
+            badge.className = 'validation-badge idle';
+            badge.textContent = '○ paste GeoJSON above';
+            return;
+        }
+        try {
+            const obj = JSON.parse(val);
+            const validTypes = ['Feature','FeatureCollection','Point','LineString','Polygon',
+                'MultiPoint','MultiLineString','MultiPolygon','GeometryCollection'];
+            if (obj.type && validTypes.includes(obj.type)) {
+                const count = obj.features ? obj.features.length : 1;
+                badge.className = 'validation-badge valid';
+                badge.textContent = '✓ Valid ' + obj.type + ' · ' + count + ' feature' + (count !== 1 ? 's' : '');
+            } else {
+                badge.className = 'validation-badge invalid';
+                badge.textContent = '✗ Missing or unknown GeoJSON type';
+            }
+        } catch (e) {
+            badge.className = 'validation-badge invalid';
+            badge.textContent = '✗ Invalid JSON — ' + e.message.split(' at ')[0];
+        }
+    }
+</script>
+</body>
+</html>

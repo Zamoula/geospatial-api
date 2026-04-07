@@ -1,0 +1,837 @@
+{
+  "info": {
+    "name": "Microservices API Collection",
+    "description": "Comprehensive Postman collection for the Spring Boot microservices architecture including Roads Service, Map Service, and API Gateway",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway_host",
+      "value": "localhost:9000",
+      "type": "string"
+    },
+    {
+      "key": "roads_service_host",
+      "value": "localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "map_service_host",
+      "value": "localhost:8080",
+      "type": "string"
+    },
+    {
+      "key": "discovery_host",
+      "value": "localhost:8761",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Discovery Service",
+      "item": [
+        {
+          "name": "Eureka Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{discovery_host}}",
+              "protocol": "http",
+              "host": ["{{discovery_host}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{discovery_host}}/actuator/health",
+              "protocol": "http",
+              "host": ["{{discovery_host}}"],
+              "path": ["actuator", "health"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "API Gateway",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/actuator/health",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["actuator", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Routes Information",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/actuator/gateway/routes",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["actuator", "gateway", "routes"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Gateway Metrics",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/actuator/metrics",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["actuator", "metrics"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Roads Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{roads_service_host}}/actuator/health",
+              "protocol": "http",
+              "host": ["{{roads_service_host}}"],
+              "path": ["actuator", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Roads in Bounding Box",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/bbox?minLon=10.1700&minLat=36.7800&maxLon=10.1900&maxLat=36.8000",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "bbox"],
+              "query": [
+                {
+                  "key": "minLon",
+                  "value": "10.1700"
+                },
+                {
+                  "key": "minLat",
+                  "value": "36.7800"
+                },
+                {
+                  "key": "maxLon",
+                  "value": "10.1900"
+                },
+                {
+                  "key": "maxLat",
+                  "value": "36.8000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Roads in Bounding Box - Invalid Coordinates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/bbox?minLon=invalid&minLat=36.7800&maxLon=10.1900&maxLat=36.8000",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "bbox"],
+              "query": [
+                {
+                  "key": "minLon",
+                  "value": "invalid"
+                },
+                {
+                  "key": "minLat",
+                  "value": "36.7800"
+                },
+                {
+                  "key": "maxLon",
+                  "value": "10.1900"
+                },
+                {
+                  "key": "maxLat",
+                  "value": "36.8000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shortest Path",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/shortestpath?startLon=10.1750&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "shortestpath"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "10.1750"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shortest Path - Invalid Coordinates",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/shortestpath?startLon=invalid&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "shortestpath"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "invalid"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Intersections in Bounding Box",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/intersection/bounding-box?minLon=10.1700&minLat=36.7800&maxLon=10.1900&maxLat=36.8000",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "intersection", "bounding-box"],
+              "query": [
+                {
+                  "key": "minLon",
+                  "value": "10.1700"
+                },
+                {
+                  "key": "minLat",
+                  "value": "36.7800"
+                },
+                {
+                  "key": "maxLon",
+                  "value": "10.1900"
+                },
+                {
+                  "key": "maxLat",
+                  "value": "36.8000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reachability Check - Dijkstra",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/dijkstra?startLon=10.1750&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "dijkstra"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "10.1750"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reachability Check - Connected Components",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/components?startLon=10.1750&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "components"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "10.1750"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reachability Check - Both Approaches",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/distance?startLon=10.1750&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "distance"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "10.1750"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Map Service",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{map_service_host}}/actuator/health",
+              "protocol": "http",
+              "host": ["{{map_service_host}}"],
+              "path": ["actuator", "health"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Map Index Page",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": [""]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Map Page with GeoJSON",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/map?data={\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[10.175,36.785]}}]}&title=Test%20Map",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["map"],
+              "query": [
+                {
+                  "key": "data",
+                  "value": "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{},\"geometry\":{\"type\":\"Point\",\"coordinates\":[10.175,36.785]}}]}"
+                },
+                {
+                  "key": "title",
+                  "value": "Test Map"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate GeoJSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FeatureCollection\",\n  \"features\": [\n    {\n      \"type\": \"Feature\",\n      \"properties\": {},\n      \"geometry\": {\n        \"type\": \"Point\",\n        \"coordinates\": [10.175, 36.785]\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://{{gateway_host}}/api/validate-geojson",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "validate-geojson"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Invalid GeoJSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"invalid\": \"json\"\n}"
+            },
+            "url": {
+              "raw": "http://{{gateway_host}}/api/validate-geojson",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "validate-geojson"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Validate Empty GeoJSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://{{gateway_host}}/api/validate-geojson",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "validate-geojson"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Integration Tests",
+      "item": [
+        {
+          "name": "Full Workflow - Map Creation and Road Analysis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response is valid JSON\", function () {",
+                  "    pm.response.to.be.json;",
+                  "});",
+                  "",
+                  "pm.test(\"GeoJSON validation successful\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.valid).to.be.true;",
+                  "});",
+                  "",
+                  "pm.test(\"Response contains expected message\", function () {",
+                  "    const jsonData = pm.response.json();",
+                  "    pm.expect(jsonData.message).to.include(\"GeoJSON looks valid\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"FeatureCollection\",\n  \"features\": [\n    {\n      \"type\": \"Feature\",\n      \"properties\": {},\n      \"geometry\": {\n        \"type\": \"LineString\",\n        \"coordinates\": [\n          [10.170, 36.780],\n          [10.180, 36.790],\n          [10.190, 36.800]\n        ]\n      }\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "http://{{gateway_host}}/api/validate-geojson",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "validate-geojson"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Service Discovery Verification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"All services are registered\", function () {",
+                  "    const response = pm.response.json();",
+                  "    const services = response.services || [];",
+                  "    pm.expect(services).to.include.members(['roads-service', 'map-service']);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{discovery_host}}/eureka/apps",
+              "protocol": "http",
+              "host": ["{{discovery_host}}"],
+              "path": ["eureka", "apps"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Error Handling Tests",
+      "item": [
+        {
+          "name": "404 Not Found",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/nonexistent",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "nonexistent"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Missing Required Parameters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/bbox",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "bbox"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid HTTP Method",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/bbox",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "bbox"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Performance Tests",
+      "item": [
+        {
+          "name": "Response Time Check - Roads BBox",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response time is less than 2000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/bbox?minLon=10.1700&minLat=36.7800&maxLon=10.1900&maxLat=36.8000",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "bbox"],
+              "query": [
+                {
+                  "key": "minLon",
+                  "value": "10.1700"
+                },
+                {
+                  "key": "minLat",
+                  "value": "36.7800"
+                },
+                {
+                  "key": "maxLon",
+                  "value": "10.1900"
+                },
+                {
+                  "key": "maxLat",
+                  "value": "36.8000"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Response Time Check - Shortest Path",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Response time is less than 3000ms\", function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://{{gateway_host}}/api/v0/roads/shortestpath?startLon=10.1750&startLat=36.7850&endLon=10.1850&endLat=36.7950",
+              "protocol": "http",
+              "host": ["{{gateway_host}}"],
+              "path": ["api", "v0", "roads", "shortestpath"],
+              "query": [
+                {
+                  "key": "startLon",
+                  "value": "10.1750"
+                },
+                {
+                  "key": "startLat",
+                  "value": "36.7850"
+                },
+                {
+                  "key": "endLon",
+                  "value": "10.1850"
+                },
+                {
+                  "key": "endLat",
+                  "value": "36.7950"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Set default variables if not already set",
+          "if (!pm.collectionVariables.get(\"gateway_host\")) {",
+          "    pm.collectionVariables.set(\"gateway_host\", \"localhost:9000\");",
+          "}",
+          "if (!pm.collectionVariables.get(\"roads_service_host\")) {",
+          "    pm.collectionVariables.set(\"roads_service_host\", \"localhost:8080\");",
+          "}",
+          "if (!pm.collectionVariables.get(\"map_service_host\")) {",
+          "    pm.collectionVariables.set(\"map_service_host\", \"localhost:8080\");",
+          "}",
+          "if (!pm.collectionVariables.get(\"discovery_host\")) {",
+          "    pm.collectionVariables.set(\"discovery_host\", \"localhost:8761\");",
+          "}"
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Common test for all requests",
+          "pm.test(\"Response time is less than 5000ms\", function () {",
+          "    pm.expect(pm.response.responseTime).to.be.below(5000);",
+          "});"
+        ]
+      }
+    }
+  ]
+}
