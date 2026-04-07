@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="7" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#555" />
+    </marker>
+    <style>
+      .box { stroke: #1f6feb; stroke-width: 2; fill: #e8f0fe; rx: 10; ry: 10; }
+      .title { font-family: Arial, sans-serif; font-size: 12px; fill: #1f4d99; font-weight: bold; }
+      .label { font-family: Arial, sans-serif; font-size: 12px; fill: #333; }
+    </style>
+  </defs>
+
+  <!-- Clients / Users -->
+  <rect x="20" y="30" width="140" height="60" rx="8" fill="#fff" stroke="#999"/>
+  <text x="28" y="60" class="label">Clients</text>
+
+  <!-- Discovery Service -->
+  <rect class="box" x="40" y="100" width="260" height="60"/>
+  <text class="title" x="60" y="133">Discovery Service (Eureka)</text>
+
+  <!-- API Gateway -->
+  <rect class="box" x="480" y="100" width="280" height="60"/>
+  <text class="title" x="500" y="133">API Gateway</text>
+
+  <!-- Roads Service -->
+  <rect class="box" x="60" y="190" width="260" height="60"/>
+  <text class="title" x="80" y="223">Roads Service</text>
+
+  <!-- Map Service -->
+  <rect class="box" x="480" y="190" width="260" height="60"/>
+  <text class="title" x="500" y="223">Map Service</text>
+
+  <!-- Datastore -->
+  <rect class="box" x="60" y="290" width="520" height="60"/>
+  <text class="title" x="110" y="324">PostgreSQL + PostGIS (DB)</text>
+
+  <!-- Arrows: Client -> Gateway -->
+  <line x1="110" y1="130" x2="480" y2="130" stroke="#666" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Gateway -> Roads -->
+  <line x1="340" y1="130" x2="480" y2="130" stroke="#666" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="540" y1="130" x2="520" y2="190" stroke="#666" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Gateway -> Map -->
+  <line x1="520" y1="130" x2="760" y2="190" stroke="#666" stroke-width="2" marker-end="url(#arrow)" />
+  <!-- Discovery -> Roads/Map (optional redundancy) -->
+  <line x1="270" y1="130" x2="150" y2="190" stroke="#999" stroke-width="1" marker-end="url(#arrow)" opacity="0.5"/>
+  <line x1="270" y1="130" x2="520" y2="190" stroke="#999" stroke-width="1" marker-end="url(#arrow)" opacity="0.5"/>
+
+  <!-- Helpers -->
+  <text x="60" y="360" class="label">Note: Gateway uses Eureka for service discovery; roads/map access data via DB</text>
+</svg>
