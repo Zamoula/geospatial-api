@@ -12,12 +12,7 @@ The project is a Maven multi-module setup. The root pom.xml defines the modules 
 properties. Each service has its own module with Spring Boot configuration and a dedicated
 application.properties (and docker profile variants).
 
-- Project structure
-- Architecture & Visuals
-- roads-service: data access with JPA, Postgres, PostGIS, REST APIs
-- map-service: simple REST service (Gateway-backed routing)
-- discovery-service: Eureka server for service registration and discovery
-- api-gateway: gateway that routes requests to the other services
+Project structure
 - roads-service: data access with JPA, Postgres, PostGIS, REST APIs
 - map-service: lightweight REST service with Eureka client
 - discovery-service: Eureka server for service registration and discovery
@@ -76,17 +71,7 @@ Configuration highlights
 - map-service:
   - port 0 (dynamic) in properties to allow dynamic binding in development; docker profile uses docker networking
 
-- Architecture Diagram: see diagrams/architecture.svg for an overview of components and interactions between discovery service, gateway, and microservices.
-- Notes and caveats
-- The root pom imports spring-cloud-dependencies 2025.1.0, and uses Java 17 as the baseline.
-- Roads service depends on PostgreSQL with PostGIS extensions; docker-compose provides an initial
-  database with the required extensions via init.sql.
-- The docker-compose.yaml uses a dedicated postgres container (pgrouting/postgis stack) and a
-  dockerized Eureka gateway stack for quick local experiments. See the file for wiring details.
-- If you add new services or modify dependencies, keep changes small and focused.
-- Update README with simple how-to steps for new developers and ensure the sample runs in a minimal
-  setup (Maven or Docker Compose).
-- Architecture Diagram: diagrams/architecture.svg
+Notes and caveats
 - The root pom imports spring-cloud-dependencies 2025.1.0, and uses Java 17 as the baseline.
 - Roads service depends on PostgreSQL with PostGIS extensions; docker-compose provides an initial
   database with the required extensions via init.sql.
